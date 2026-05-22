@@ -7,3 +7,9 @@ const pool = new Pool({
 });
 
 export const db = drizzle(pool);
+
+export * from "./schema/users.ts";
+export * from "./schema/employee.ts";
+export * from "./schema/attendance.ts";
+export * from "./schema/salary.ts";
+export * from "./schema/logs.ts";
