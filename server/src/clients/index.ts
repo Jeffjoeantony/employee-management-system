@@ -22,4 +22,9 @@ const pool = new Pool({
 export const db = drizzle(pool, { schema });
 
 export { pool };
-export * from "../db/schema/*";
+export * from "../db/schema/users.ts";
+export * from "../db/schema/employee.ts";
+export * from "../db/schema/attendance.ts";
+export * from "../db/schema/salary.ts";
+export * from "../db/schema/logs.ts";
+export * from "../db/schema/refreshTokens.ts";

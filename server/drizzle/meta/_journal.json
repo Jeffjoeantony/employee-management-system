@@ -15,6 +15,13 @@
       "when": 1779341022877,
       "tag": "0001_panoramic_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1779428486532,
+      "tag": "0002_open_bruce_banner",
+      "breakpoints": true
     }
   ]
 }
