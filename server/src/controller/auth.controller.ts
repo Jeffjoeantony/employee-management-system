@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 import {
   signupSchema,
@@ -12,7 +12,8 @@ import {
 
 export const signup = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ) => {
   try {
     const validated =
@@ -29,15 +30,14 @@ export const signup = async (
     res.status(201).json(result);
 
   } catch (error: any) {
-    res.status(400).json({
-      message: error.message,
-    });
+    next(error);
   }
 };
 
 export const login = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ) => {
   try {
     const validated =
@@ -49,8 +49,6 @@ export const login = async (
     res.status(200).json(result);
 
   } catch (error: any) {
-    res.status(400).json({
-      message: error.message,
-    });
+    next(error);
   }
 };

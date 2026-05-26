@@ -1,13 +1,17 @@
 import express from "express";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.routes.ts";
-import employeeRoutes from "./routes/employee.routes.ts"
+import employeeRoutes from "./routes/employee.routes.ts";
+import logger from "./clients/logger.ts";
+import requestLogger from "./middleware/requestLogger.middleware.ts";
+import { errorHandler } from "./middleware/errorLogger.middleware.ts";
 
 dotenv.config();
 
 const app = express();
 
 app.use(express.json());
+app.use(requestLogger);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/employees", employeeRoutes);
@@ -16,11 +20,17 @@ app.get("/", (_req, res) => {
   res.send("EMS backend running");
 });
 
+app.get("/test-error", (_req, _res) => {
+  throw new Error("Test server crash");
+});
+
+app.use(errorHandler);
+
 const PORT =
   process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(
+  logger.info(
     `Server running on ${PORT}`
   );
 });
