@@ -1,11 +1,6 @@
 import { Router } from "express";
-
 import { signup, login} from "../controller/auth.controller.ts";
-
-import {
-  authMiddleware
-} from "../middleware/auth.middleware.ts";
-
+import {  authMiddleware } from "../middleware/auth.middleware.ts";
 import {authorize} from "../middleware/role.middleware.ts";
 
 const router = Router();
@@ -17,7 +12,8 @@ router.post("/login", login);
 router.get("/profile",authMiddleware,(req, res) => {
     res.json({
       message:
-        "Profile fetched successfully"
+        "Profile fetched successfully",
+      user: (req as any).user,
     });
   }
 );
