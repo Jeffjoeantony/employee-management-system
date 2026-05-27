@@ -47,15 +47,20 @@ export const getAllEmployeesService = async () => {
 }
 
 export const getEmployeeByIdService = async (id: string) => {
-    const result = await db
-    .select()
-    .from(employees)
-    .where(eq(employees.id, id));
+    let result = await db
+        .select()
+        .from(employees)
+        .where(eq(employees.id, id));
 
-    if(result.length === 0){
-        throw new Error(
-            "Employee not found"
-        )
+    if (result.length === 0) {
+        result = await db
+            .select()
+            .from(employees)
+            .where(eq(employees.userId, id));
+    }
+
+    if (result.length === 0) {
+        throw new Error("Employee not found");
     }
     return result[0];
 }
