@@ -1,0 +1,137 @@
+import { pool } from "../clients/index.ts";
+
+export const checkInService = async (employeeId: string) => {
+  const today = new Date().toISOString().split("T")[0];
+  const time = new Date().toTimeString().split(" ")[0];
+
+  const existing = await pool.query(
+    `
+    SELECT * FROM attendance
+    WHERE employee_id = $1 AND date = $2 AND check_out IS NULL
+    `,
+    [employeeId, today]
+  );
+
+  if (existing.rows.length) {
+    throw new Error("Employee already has an active check-in");
+  }
+
+  const result = await pool.query(
+    `
+    INSERT INTO attendance
+    (employee_id, date, check_in, status)
+    VALUES ($1, $2, $3, 'present')
+    RETURNING *
+    `,
+    [employeeId, today, time]
+  );
+
+  return result.rows[0];
+};
+
+export const checkOutService = async (
+  employeeId: string
+) => {
+  const result = await pool.query(
+    `
+    UPDATE attendance
+    SET
+      check_out = NOW(),
+      status = 'absent'
+    WHERE employee_id = $1
+      AND date = CURRENT_DATE
+      AND check_out IS NULL
+    RETURNING *;
+    `,
+    [employeeId]
+  );
+
+  if (!result.rows.length) {
+    throw new Error("No active attendance found");
+  }
+
+  return result.rows[0];
+};
+
+export const getAllAttendanceService = async () => {
+  const result = await pool.query(`
+    SELECT * FROM attendance
+    ORDER BY date DESC
+  `);
+
+  return result.rows;
+};
+
+export const getEmployeeAttendanceService = async (employeeId: string) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM attendance
+    WHERE employee_id = $1
+    ORDER BY date DESC
+    `,
+    [employeeId]
+  );
+
+  return result.rows;
+};
+
+export const manualAttendanceService = async (
+  employeeId: string,
+  date: string,
+  status: string
+) => {
+  const result = await pool.query(
+    `
+    INSERT INTO attendance
+    (employee_id, date, status)
+    VALUES ($1, $2, $3)
+    RETURNING *
+    `,
+    [employeeId, date, status]
+  );
+
+  return result.rows[0];
+};
+
+export const updateAttendanceService = async (
+  id: string,
+  fields: Partial<{ date: string; check_in: string; check_out: string; status: string }>
+) => {
+  const updates: string[] = [];
+  const values: unknown[] = [];
+  let idx = 1;
+
+  if (fields.date !== undefined) { updates.push(`date = $${idx++}`); values.push(fields.date); }
+  if (fields.check_in !== undefined) { updates.push(`check_in = $${idx++}`); values.push(fields.check_in); }
+  if (fields.check_out !== undefined) { updates.push(`check_out = $${idx++}`); values.push(fields.check_out); }
+  if (fields.status !== undefined) { updates.push(`status = $${idx++}`); values.push(fields.status); }
+
+  if (updates.length === 0) {
+    throw new Error("No fields provided for update");
+  }
+
+  values.push(id);
+  const result = await pool.query(
+    `UPDATE attendance SET ${updates.join(", ")} WHERE id = $${idx} RETURNING *`,
+    values
+  );
+
+  if (result.rows.length === 0) {
+    throw new Error("Attendance record not found");
+  }
+
+  return result.rows[0];
+};
+
+export const deleteAttendanceService = async (id: string) => {
+  const result = await pool.query(
+    `DELETE FROM attendance WHERE id = $1 RETURNING *`,
+    [id]
+  );
+
+  if (result.rows.length === 0) {
+    throw new Error("Attendance record not found");
+  }
+
+  return { message: "Attendance record deleted", record: result.rows[0] };
+};
