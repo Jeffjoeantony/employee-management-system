@@ -65,4 +65,46 @@ export class LoggingService {
       ]
     );
   }
+
+  static async getLogs(limit: number = 10, offset: number = 0) {
+    const [data, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM request_logs ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      ),
+      pool.query(`SELECT COUNT(*) AS total FROM request_logs`),
+    ]);
+    return {
+      rows: data.rows,
+      total: Number(countResult.rows[0]?.total ?? 0),
+    };
+  }
+
+  static async getErrorLogs(limit: number = 10, offset: number = 0) {
+    const [data, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM error_logs ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      ),
+      pool.query(`SELECT COUNT(*) AS total FROM error_logs`),
+    ]);
+    return {
+      rows: data.rows,
+      total: Number(countResult.rows[0]?.total ?? 0),
+    };
+  }
+
+  static async getAuditLogs(limit: number = 10, offset: number = 0) {
+    const [data, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      ),
+      pool.query(`SELECT COUNT(*) AS total FROM audit_logs`),
+    ]);
+    return {
+      rows: data.rows,
+      total: Number(countResult.rows[0]?.total ?? 0),
+    };
+  }
 }
