@@ -6,6 +6,7 @@ import logger from "./clients/logger.ts";
 import requestLogger from "./middleware/requestLogger.middleware.ts";
 import { errorHandler } from "./middleware/errorLogger.middleware.ts";
 import attendanceRoutes from "./routes/attendance.routes.ts";
+import logsRoutes from "./routes/logs.routes.ts";
 
 dotenv.config();
 
@@ -17,6 +18,7 @@ app.use(requestLogger);
 app.use("/api/auth", authRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/logs", logsRoutes);
 
 app.get("/", (_req, res) => {
   res.send("EMS backend running");

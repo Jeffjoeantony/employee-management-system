@@ -10,6 +10,7 @@ export const employees = pgTable('employees', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
   departmentId: uuid('department_id').references(() => departments.id),
+  profileImage: text("profile_image"),
   phone: varchar('phone', { length: 20 }),
   address: text('address'),
   salary: integer('salary').notNull().default(0),  // base salary in paise/cents

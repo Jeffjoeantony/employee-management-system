@@ -53,26 +53,41 @@ export const checkOutService = async (
   return result.rows[0];
 };
 
-export const getAllAttendanceService = async () => {
-  const result = await pool.query(`
-    SELECT * FROM attendance
-    ORDER BY date DESC
-  `);
+export const getAllAttendanceService = async (limit: number = 10, offset: number = 0) => {
+  const [data, countResult] = await Promise.all([
+    pool.query(
+      `SELECT * FROM attendance ORDER BY date DESC LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    ),
+    pool.query(`SELECT COUNT(*) AS total FROM attendance`),
+  ]);
 
-  return result.rows;
+  return {
+    rows: data.rows,
+    total: Number(countResult.rows[0]?.total ?? 0),
+  };
 };
 
-export const getEmployeeAttendanceService = async (employeeId: string) => {
-  const result = await pool.query(
-    `
-    SELECT * FROM attendance
-    WHERE employee_id = $1
-    ORDER BY date DESC
-    `,
-    [employeeId]
-  );
+export const getEmployeeAttendanceService = async (
+  employeeId: string,
+  limit: number = 10,
+  offset: number = 0
+) => {
+  const [data, countResult] = await Promise.all([
+    pool.query(
+      `SELECT * FROM attendance WHERE employee_id = $1 ORDER BY date DESC LIMIT $2 OFFSET $3`,
+      [employeeId, limit, offset]
+    ),
+    pool.query(
+      `SELECT COUNT(*) AS total FROM attendance WHERE employee_id = $1`,
+      [employeeId]
+    ),
+  ]);
 
-  return result.rows;
+  return {
+    rows: data.rows,
+    total: Number(countResult.rows[0]?.total ?? 0),
+  };
 };
 
 export const manualAttendanceService = async (
