@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { createEmployeeSchema, updateEmployeeSchema } from "../models/employee.models.ts";
-import { createEmployeeService, getEmployeeByIdService, updateEmployeeService, deleteEmployeeService } from "../services/employee.service.ts";
+import { createEmployeeService, getAllEmployeesService, getEmployeeByIdService, updateEmployeeService, deleteEmployeeService } from "../services/employee.service.ts";
 import { db, employees } from "../db/index.ts";
 import { count } from "drizzle-orm";
 
@@ -24,6 +24,7 @@ export const getAllEmployees = async(req: Request, res: Response, next: NextFunc
     try {
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
+        const search = req.query.search as string | undefined;
 
         if (page < 1 || limit < 1) {
             return res.status(400).json({
@@ -33,18 +34,7 @@ export const getAllEmployees = async(req: Request, res: Response, next: NextFunc
         }
 
         const offset = (page - 1) * limit;
-
-        const data = await db
-            .select()
-            .from(employees)
-            .limit(limit)
-            .offset(offset);
-
-        const totalResult = await db
-            .select({ total: count() })
-            .from(employees);
-
-        const total = totalResult[0]?.total ?? 0;
+        const { rows, total } = await getAllEmployeesService(search, limit, offset);
 
         res.status(200).json({
             success: true,
@@ -52,7 +42,8 @@ export const getAllEmployees = async(req: Request, res: Response, next: NextFunc
             limit,
             total,
             totalPages: Math.ceil(total / limit),
-            data,
+            search: search ?? null,
+            data: rows,
         });
 
     } catch (error: any) {

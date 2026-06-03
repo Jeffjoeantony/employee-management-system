@@ -1,7 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, ilike, or, count, SQL } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { employees, users, departments } from "../db/index.ts";
-
 
 export const createEmployeeService = async(
     data: {
@@ -40,11 +39,52 @@ export const createEmployeeService = async(
     return created [0];
 }
 
-export const getAllEmployeesService = async () => {
-    return await db
-    .select()
-    .from(employees)
-}
+export const getAllEmployeesService = async (
+    search?: string,
+    limit: number = 10,
+    offset: number = 0
+) => {
+    // Build optional WHERE clause for search
+    const searchFilter: SQL | undefined = search
+        ? or(
+            ilike(users.name, `%${search}%`),
+            ilike(users.email, `%${search}%`),
+            ilike(employees.phone, `%${search}%`)
+          )
+        : undefined;
+
+    const [rows, totalResult] = await Promise.all([
+        db
+            .select({
+                id: employees.id,
+                userId: employees.userId,
+                departmentId: employees.departmentId,
+                phone: employees.phone,
+                address: employees.address,
+                salary: employees.salary,
+                joiningDate: employees.joiningDate,
+                createdAt: employees.createdAt,
+                name: users.name,
+                email: users.email,
+                role: users.role,
+            })
+            .from(employees)
+            .innerJoin(users, eq(employees.userId, users.id))
+            .where(searchFilter)
+            .limit(limit)
+            .offset(offset),
+        db
+            .select({ total: count() })
+            .from(employees)
+            .innerJoin(users, eq(employees.userId, users.id))
+            .where(searchFilter),
+    ]);
+
+    return {
+        rows,
+        total: totalResult[0]?.total ?? 0,
+    };
+};
 
 export const getEmployeeByIdService = async (id: string) => {
     let result = await db
