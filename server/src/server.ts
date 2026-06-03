@@ -9,6 +9,7 @@ import { errorHandler } from "./middleware/errorLogger.middleware.ts";
 import attendanceRoutes from "./routes/attendance.routes.ts";
 import logsRoutes from "./routes/logs.routes.ts";
 import uploadRoutes from "./routes/upload.routes.ts";
+import salaryRoutes from "./routes/salary.routes.ts"
 
 dotenv.config();
 
@@ -26,6 +27,8 @@ app.use("/api/attendance", attendanceRoutes);
 app.use("/api/logs", logsRoutes);
 app.use("/api/upload", uploadRoutes);
 
+app.use("/api/salary", salaryRoutes)
+
 app.get("/", (_req, res) => {
   res.send("EMS backend running");
 });
@@ -40,4 +43,4 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   logger.info(`Server running on ${PORT}`);
-});
+});
