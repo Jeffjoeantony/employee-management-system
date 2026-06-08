@@ -40,10 +40,11 @@ export const errorHandler = (
     logger.error("Error log DB insert failed");
   });
 
+  const detail = err.cause?.message ?? err.detail ?? null;
+
   res.status(err.statusCode || 500).json({
     success: false,
-    message:
-      err.message ||
-      "Internal server error"
+    message: err.message || "Internal server error",
+    ...(detail && { detail }),
   });
 };

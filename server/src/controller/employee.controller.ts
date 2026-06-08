@@ -1,8 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { createEmployeeSchema, updateEmployeeSchema } from "../models/employee.models.ts";
 import { createEmployeeService, getAllEmployeesService, getEmployeeByIdService, updateEmployeeService, deleteEmployeeService } from "../services/employee.service.ts";
-import { db, employees } from "../db/index.ts";
-import { count } from "drizzle-orm";
+
 
 export const createEmployee = async(req: Request, res: Response, next: NextFunction) => {
     try {
@@ -47,10 +46,7 @@ export const getAllEmployees = async(req: Request, res: Response, next: NextFunc
         });
 
     } catch (error: any) {
-        res.status(500).json({
-            success: false,
-            message: error.message,
-        });
+        next(error);
     }
 };
 

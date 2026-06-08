@@ -1,6 +1,33 @@
 import { pool } from "../clients/index.ts";
 
+/**
+ * Resolves an input ID to the actual employees.id.
+ * Accepts either:
+ *   - employees.id  (direct employee primary key)
+ *   - users.id      (the user_id stored on the employee row)
+ * Throws if no matching employee is found.
+ */
+async function resolveEmployeeId(input: string): Promise<string> {
+  // First try it as employees.id (direct PK)
+  const byId = await pool.query(
+    `SELECT id FROM employees WHERE id = $1`,
+    [input]
+  );
+  if (byId.rows.length) return byId.rows[0].id;
+
+  // Fall back: treat input as users.id (user_id column on employees)
+  const byUserId = await pool.query(
+    `SELECT id FROM employees WHERE user_id = $1`,
+    [input]
+  );
+  if (byUserId.rows.length) return byUserId.rows[0].id;
+
+  throw new Error("Employee not found");
+}
+
 export const checkInService = async (employeeId: string) => {
+  const resolvedId = await resolveEmployeeId(employeeId);
+
   const today = new Date().toISOString().split("T")[0];
   const time = new Date().toTimeString().split(" ")[0];
 
@@ -9,7 +36,7 @@ export const checkInService = async (employeeId: string) => {
     SELECT * FROM attendance
     WHERE employee_id = $1 AND date = $2 AND check_out IS NULL
     `,
-    [employeeId, today]
+    [resolvedId, today]
   );
 
   if (existing.rows.length) {
@@ -23,7 +50,7 @@ export const checkInService = async (employeeId: string) => {
     VALUES ($1, $2, $3, 'present')
     RETURNING *
     `,
-    [employeeId, today, time]
+    [resolvedId, today, time]
   );
 
   return result.rows[0];
@@ -32,6 +59,8 @@ export const checkInService = async (employeeId: string) => {
 export const checkOutService = async (
   employeeId: string
 ) => {
+  const resolvedId = await resolveEmployeeId(employeeId);
+
   const result = await pool.query(
     `
     UPDATE attendance
@@ -43,7 +72,7 @@ export const checkOutService = async (
       AND check_out IS NULL
     RETURNING *;
     `,
-    [employeeId]
+    [resolvedId]
   );
 
   if (!result.rows.length) {

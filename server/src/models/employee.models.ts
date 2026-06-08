@@ -3,7 +3,7 @@ import z from "zod";
 export const  createEmployeeSchema = z.object({
     userId: z.string().uuid("Invalid user ID"),
 
-    department: z
+    departmentId: z
     .string()
     .uuid("Invalid department ID")
     .optional(),
@@ -18,6 +18,7 @@ export const  createEmployeeSchema = z.object({
 
     salary: z
     .number()
+    .int("Salary must be a whole number")
     .min(0, "Salary cannot be negative")
 })
 

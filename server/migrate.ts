@@ -9,12 +9,21 @@ const pool = new Pool({
 async function migrate() {
   const client = await pool.connect();
   try {
-    console.log('Running migration...');
+    console.log('Running migrations...');
+
     await client.query(`
       ALTER TABLE "users"
       ADD COLUMN IF NOT EXISTS "profile_image" varchar(500);
     `);
-    console.log('✅ Migration complete: profile_image column added to users table');
+    console.log('✅ profile_image added to users');
+
+    await client.query(`
+      ALTER TABLE "employees"
+      ADD COLUMN IF NOT EXISTS "profile_image" text;
+    `);
+    console.log('✅ profile_image added to employees');
+
+    console.log('All migrations complete!');
   } catch (err) {
     console.error('❌ Migration failed:', err);
     process.exit(1);

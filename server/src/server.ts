@@ -10,6 +10,7 @@ import attendanceRoutes from "./routes/attendance.routes.ts";
 import logsRoutes from "./routes/logs.routes.ts";
 import uploadRoutes from "./routes/upload.routes.ts";
 import salaryRoutes from "./routes/salary.routes.ts"
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
